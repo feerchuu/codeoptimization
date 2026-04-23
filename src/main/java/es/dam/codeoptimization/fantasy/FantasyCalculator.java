@@ -3,140 +3,152 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package es.dam.codeoptimization.fantasy;
+
 import es.dam.codeoptimization.PlayerStats;
 
 /**
  * THE CLASS YOU HAVE TO MODIFY
+ *
  * @author Your Name
  */
 public class FantasyCalculator {
 
     // Method to calculate the points
-    public static int calculatePoints(PlayerStats stats) {
-        int result = 0; 
-        
-        int minutes = stats.minutes;
-        int goals = stats.goals;
-        int assists = stats.assists;
-        boolean yellowCard = stats.yellowCard;
-        boolean redCard = stats.redCard;
-        int saves = stats.saves;
-        int goalsAgainst = stats.goalsAgainst;
-        char matchResult = stats.matchResult;
-        String position = stats.position;
+    public static int calculatePoints(PlayerStats s) {
+        int resultado = 0;
+        int puntos = 0;
 
-        // --- GOALKEEPER LOGIC ---
-        if (position.equals("PORTERO")) {
-            if (minutes > 0 && minutes < 60) {
-                result = result + 3;
-            } else if (minutes >= 60) {
-                result = result + 5;
-            }
+        int minutos = s.minutes;
+        int goles = s.goals;
+        int asistencias = s.assists;
+        boolean tarjetaAmarilla = s.yellowCard;
+        boolean tarjetaRoja = s.redCard;
+        int paradas = s.saves;
+        int golesEnContra = s.goalsAgainst;
+        char resultadoPartido = s.matchResult;
+        String posicion = s.position;
 
-            for (int i = 0; i < goals; i++) {
-                result = result + 5;
-            }
-
-            result = result + (assists * 6);
-
-            // 1 point per save
-            result = result + saves; 
-            
-            if (goalsAgainst == 0) {
-                result = result + 5; 
-            } else if (goalsAgainst == 1) {
-                result = result + 3;
-            } else if (goalsAgainst == 2) {
-                result = result + 1;
-            }
-
-            if (yellowCard == true) result = result - 3; 
-            if (redCard == true) result = result - 5;
-            
-            if (matchResult == 'G') {
-                result = result + 5;
-            } else if (matchResult == 'E') {
-                result = result + 2;
-            }
-
-        // --- DEFENDER LOGIC ---
-        } else if (position.equals("DEFENSA")) {
-            if (minutes > 0 && minutes < 60) {
-                result = result + 3;
-            } else if (minutes >= 60) {
-                result = result + 5;
-            }
-
-            for (int i = 0; i < goals; i++) {
-                result = result + 5;
-            }
-
-            result = result + (assists * 6);
-
-            if (goalsAgainst == 0) {
-                result = result + 5; 
-            } else if (goalsAgainst == 1) {
-                result = result + 3;
-            } else if (goalsAgainst == 2) {
-                result = result + 1;
-            }
-
-            if (yellowCard == true) result = result - 3;
-            if (redCard == true) result = result - 5;
-            
-            if (matchResult == 'G') {
-                result = result + 5;
-            } else if (matchResult == 'E') {
-                result = result + 2;
-            }
-
-        // --- MIDFIELDER LOGIC ---
-        } else if (position.equals("MEDIO")) {
-            if (minutes > 0 && minutes < 60) {
-                result = result + 3;
-            } else if (minutes >= 60) {
-                result = result + 5;
-            }
-
-            for (int i = 0; i < goals; i++) {
-                result = result + 5;
-            }
-
-            result = result + (assists * 6);
-
-            if (yellowCard == true) result = result - 3;
-            if (redCard == true) result = result - 5;
-            
-            if (matchResult == 'G') {
-                result = result + 5;
-            } else if (matchResult == 'E') {
-                result = result + 2;
-            }
-
-        // --- FORWARD LOGIC ---
-        } else if (position.equals("DELANTERO")) {
-            if (minutes > 0 && minutes < 60) {
-                result = result + 3;
-            } else if (minutes >= 60) {
-                result = result + 5;
-            }
-
-            for (int i = 0; i < goals; i++) {
-                result = result + 6;
-            }
-
-            result = result + (assists * 5);
-
-            if (yellowCard == true) result = result - 3;
-            if (redCard == true) result = result - 5;
-            
-            if (matchResult == 'G') {
-                result = result + 5;
-            } else if (matchResult == 'E') {
-                result = result + 2;
-            }
+// --- GOALKEEPER LOGIC ---
+        if (posicion.equals("PORTERO")) {
+            resultado = PORTERO(minutos, resultado, goles, asistencias, paradas, golesEnContra, tarjetaAmarilla, tarjetaRoja, resultadoPartido);
+        } else if (posicion.equals("DEFENSA")) {
+            resultado = DEFENSA(minutos, resultado, goles, asistencias, golesEnContra, tarjetaAmarilla, tarjetaRoja, resultadoPartido);
+        } else if (posicion.equals("MEDIO")) {
+            resultado = MEDIO(minutos, resultado, goles, asistencias, tarjetaAmarilla, tarjetaRoja, resultadoPartido);
+        } else if (posicion.equals("DELANTERO")) {
+            resultado = DELANERO(minutos, resultado, goles, asistencias, tarjetaAmarilla, tarjetaRoja, resultadoPartido);
         }
 
-        return result;
+        return resultado;
+    }
+
+    private static int DELANERO(int minutos, int resultado, int goles, int asistencias, boolean tarjetaAmarilla, boolean tarjetaRoja, char resultadoPartido) {
+        if (minutos > 0 && minutos < 60) {
+            resultado = resultado + 3;
+        } else if (minutos >= 60) {
+            resultado = resultado + 5;
+        }
+        resultado += 6 * goles;
+        resultado = resultado + (asistencias * 5);
+        if (tarjetaAmarilla) {
+            resultado = resultado - 3;
+        }
+        if (tarjetaRoja) {
+            resultado = resultado - 5;
+        }
+        if (resultadoPartido == 'G') {
+            resultado = resultado + 5;
+        } else if (resultadoPartido == 'E') {
+            resultado = resultado + 2;
+        }
+        return resultado;
+    }
+
+    private static int MEDIO(int minutos, int resultado, int goles, int asistencias, boolean tarjetaAmarilla, boolean tarjetaRoja, char resultadoPartido) {
+        if (minutos > 0 && minutos < 60) {
+            resultado = resultado + 3;
+        } else if (minutos >= 60) {
+            resultado = resultado + 5;
+        }
+        resultado += 5 * goles;
+        resultado = resultado + (asistencias * 6);
+        if (tarjetaAmarilla) {
+            resultado = resultado - 3;
+        }
+        if (tarjetaRoja) {
+            resultado = resultado - 5;
+        }
+        if (resultadoPartido == 'G') {
+            resultado = resultado + 5;
+        } else if (resultadoPartido == 'E') {
+            resultado = resultado + 2;
+        }
+
+// --- FORWARD LOGIC ---
+        return resultado;
+    }
+
+    private static int PORTERO(int minutos, int resultado, int goles, int asistencias, int paradas, int golesEnContra, boolean tarjetaAmarilla, boolean tarjetaRoja, char resultadoPartido) {
+        if (minutos > 0 && minutos < 60) {
+            resultado = resultado + 3;
+        } else if (minutos >= 60) {
+            resultado = resultado + 5;
+        }
+        resultado += 5 * goles;
+        resultado = resultado + (asistencias * 6);
+// 1 point per save
+        resultado = resultado + paradas;
+        if(golesEnContra == 0) {
+            resultado = resultado + 5;
+        } else if (golesEnContra == 1) {
+            resultado = resultado + 3;
+        } else if (golesEnContra == 2) {
+            resultado = resultado + 1;
+        }
+        if (tarjetaAmarilla) {
+            resultado = resultado - 3;
+        }
+        if (tarjetaRoja) {
+            resultado = resultado - 5;
+        }
+        if (resultadoPartido == 'G') {
+            resultado = resultado + 5;
+        } else if (resultadoPartido == 'E') {
+            resultado = resultado + 2;
+        }
+
+        // --- DEFENDER LOGIC ---
+        return resultado;
+    }
+
+    private static int DEFENSA(int minutos, int resultado, int goles, int asistencias, int golesEnContra, boolean tarjetaAmarilla, boolean tarjetaRoja, char resultadoPartido) {
+        if (minutos > 0 && minutos < 60) {
+            resultado = resultado + 3;
+        } else if (minutos >= 60) {
+            resultado = resultado + 5;
+        }
+        resultado += 5 * goles;
+        resultado = resultado + (asistencias * 6);
+        if (golesEnContra == 0) {
+            resultado = resultado + 5;
+        } else if (golesEnContra == 1) {
+            resultado = resultado + 3;
+        } else if (golesEnContra == 2) {
+            resultado = resultado + 1;
+        }
+        if (tarjetaAmarilla) {
+            resultado = resultado - 3;
+        }
+        if (tarjetaRoja) {
+            resultado = resultado - 5;
+        }
+        if (resultadoPartido == 'G') {
+            resultado = resultado + 5;
+        } else if (resultadoPartido == 'E') {
+            resultado = resultado + 2;
+        }
+
+    // --- MIDFIELDER LOGIC ---
+        return resultado;
     }
 }
